@@ -1,0 +1,53 @@
+{% extends "layout.html" %}
+
+{% block content %}
+    <div class="page-header">
+        <h2>Gerenciamento de Estoque</h2>
+        <form method="GET" action="/" class="search-form">
+            <input type="text" name="query" placeholder="Buscar por nome do produto..." value="{{ search_query or '' }}">
+            <button type="submit">Buscar</button>
+        </form>
+    </div>
+
+    <a href="/adicionar" class="btn">Adicionar Novo Produto</a>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Produto</th>
+                <th>Quantidade Atual</th>
+                <th>Quantidade Mínima</th>
+                <th>Status</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for produto in estoque %}
+                {% if produto.quantidade <= produto.minimo %}
+                    <tr class="alerta-reposicao">
+                {% else %}
+                    <tr>
+                {% endif %}
+                        <td>{{ produto.nome }}</td>
+                        <td>{{ produto.quantidade }}</td>
+                        <td>{{ produto.minimo }}</td>
+
+                        {% if produto.quantidade <= produto.minimo %}
+                            <td>REPOR ESTOQUE!</td>
+                        {% else %}
+                            <td>OK</td>
+                        {% endif %}
+
+                        <td>
+                            <a href="/venda/{{ loop.index0 }}" class="btn-sale">Registrar Venda</a>
+                            <a href="/editar/{{ loop.index0 }}" class="btn-edit">Editar Informações</a>
+
+                            <form action="/deletar/{{ loop.index0 }}" method="POST" onsubmit="return confirm('Tem certeza que deseja deletar este item?');">
+                                <button type="submit" class="btn-delete">Deletar</button>
+                            </form>
+                        </td>
+                    </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

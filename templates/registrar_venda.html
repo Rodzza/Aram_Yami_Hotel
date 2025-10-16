@@ -1,0 +1,25 @@
+{% extends "layout.html" %}
+
+{% block content %}
+    <div class="form-container">
+        <h2>Registrar Venda: {{ item.nome }}</h2>
+
+        <div style="margin-bottom: 20px; font-size: 1.1em;">
+            <p><strong>Quantidade Atual em Estoque:</strong> {{ item.quantidade }}</p>
+        </div>
+
+        <form action="/executar_venda" method="POST">
+            <input type="hidden" name="item_id" value="{{ item_id }}">
+
+            <div class="form-group">
+                <label for="quantidade_vendida">Quantidade Vendida:</label>
+                <input type="number" id="quantidade_vendida" name="quantidade_vendida" required min="1" max="{{ item.quantidade }}" placeholder="Digite a quantidade vendida">
+            </div>
+
+            <div class="form-buttons">
+                <button type="submit" class="btn-sale">Confirmar Venda</button>
+                <a href="/" class="btn-back">Cancelar</a>
+            </div>
+        </form>
+    </div>
+{% endblock %}

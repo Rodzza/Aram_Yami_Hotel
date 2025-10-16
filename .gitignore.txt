@@ -1,0 +1,12 @@
+# Arquivos e pastas gerados pelo PyInstaller
+/dist/
+/build/
+*.spec
+
+# Pasta de cache do Python
+__pycache__/
+
+# Arquivo do banco de dados (opcional, mas boa prática)
+# Se você quiser que o banco de dados comece zerado para quem baixar,
+# adicione a linha abaixo. Se quiser enviar os dados atuais, deixe-a de fora.
+# estoque.json

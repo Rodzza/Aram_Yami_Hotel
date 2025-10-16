@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ titulo }} - Aram Yami Hotel</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --cor-principal: #1a3d4d;
+            --cor-acento: #bfa181;
+            --cor-fundo: #f4f4f4;
+            --cor-texto: #333;
+            --cor-branco: #ffffff;
+        }
+        body { margin: 0; font-family: 'Lato', sans-serif; background-color: var(--cor-fundo); color: var(--cor-texto); }
+        .header { background-color: var(--cor-principal); padding: 20px 40px; color: var(--cor-branco); text-align: center; }
+        .header h1 { margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 2.5em; }
+        .header a { color: var(--cor-branco); text-decoration: none; }
+        .main-container { padding: 20px 40px; max-width: 1200px; margin: auto; }
+
+        /* --- ESTILO PARA O CABEÇALHO DA PÁGINA (TÍTULO + BUSCA) --- */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .page-header h2 {
+            margin: 0;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2em;
+        }
+
+        /* --- ESTILOS PARA O FORMULÁRIO DE BUSCA --- */
+        .search-form { display: flex; gap: 10px; }
+        .search-form input[type="text"] { padding: 10px; font-size: 1em; border: 1px solid #ddd; border-radius: 5px; font-family: 'Lato', sans-serif; width: 300px; }
+        .search-form input[type="text"]:focus { border-color: var(--cor-acento); outline: none; }
+        .search-form button { padding: 10px 20px; border: none; background-color: var(--cor-principal); color: var(--cor-branco); font-family: 'Lato', sans-serif; font-size: 1em; font-weight: 700; border-radius: 5px; cursor: pointer; transition: background-color 0.3s ease; }
+        .search-form button:hover { opacity: 0.9; }
+
+        /* --- Estilos da Tabela --- */
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; vertical-align: middle; }
+        th { background-color: var(--cor-principal); color: var(--cor-branco); font-family: 'Lato', sans-serif; font-weight: 700; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        .alerta-reposicao { background-color: #ffdddd !important; font-weight: bold; color: #d8000c; }
+
+        /* --- Estilos dos Botões --- */
+        .btn, .btn-sale, .btn-edit, .btn-delete { padding: 8px 15px; font-size: 0.9em; display: block; text-align: center; text-decoration: none; border-radius: 5px; margin-bottom: 5px; color: var(--cor-branco); border: none; cursor: pointer; transition: background-color 0.3s ease; }
+        .btn-delete { margin-bottom: 0; }
+        .btn { background-color: var(--cor-acento); }
+        .btn-sale { background-color: var(--cor-principal); }
+        .btn-edit { background-color: #cda955; color: var(--cor-branco); }
+        .btn-delete { background-color: #dc3545; }
+        .btn:hover, .btn-sale:hover, .btn-edit:hover, .btn-delete:hover { opacity: 0.9; }
+
+        /* --- Estilos de Formulário --- */
+        .form-container { max-width: 600px; margin: 40px auto; padding: 30px; background-color: var(--cor-branco); border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .form-container h2 { font-family: 'Cormorant Garamond', serif; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 700; }
+        .form-group input { width: 100%; padding: 10px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 5px; }
+        .form-group input:focus { border-color: var(--cor-acento); outline: none; }
+        .form-buttons { display: flex; gap: 10px; }
+        .form-buttons .btn, .form-buttons a { flex-grow: 1; }
+        .btn-back { background-color: #6c757d; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <a href="/"><h1>Aram Yami Hotel</h1></a>
+    </header>
+    <main class="main-container">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

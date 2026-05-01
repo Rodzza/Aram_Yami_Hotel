@@ -3,115 +3,45 @@
 from flask import Flask, render_template, request, redirect, url_for
 import webview
 import threading
-import json
-import os
+import sqlite3
 
 app = Flask(__name__)
 
-# Nome do arquivo onde vamos salvar nosso estoque
-ARQUIVO_ESTOQUE = 'estoque.json'
+NOME_BANCO = 'estoque.db'
 
-def carregar_estoque():
-    """Carrega o estoque do arquivo JSON. Se não existir, usa a lista padrão abaixo."""
-    if os.path.exists(ARQUIVO_ESTOQUE):
-        with open(ARQUIVO_ESTOQUE, 'r', encoding='utf-8') as f:
-            # Se o arquivo existir, carrega os dados salvos
-            return json.load(f)
-    else:
-        # Se for a PRIMEIRA vez que o programa roda, ele cria o estoque com esta lista:
-        return [
-            # --- 🍹 Licores e Xaropes ---
-            {'nome': 'Licor do Chico', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Le Sirop de Monin (Lichia)', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Le Sirop de Monin (Amora)', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Monin Cocktail Orange Spritz', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Monin Cocktail Sucre de Cane', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
 
-            # --- 🍷 Vinhos Tintos ---
-            {'nome': 'Carmenere Tarapacá', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Cabernet Sauvignon Tarapacá', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Pinot Noir Tarapacá', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Bordeaux CH Pierre', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Bordeaux Cruse (Saint Emilion Cruse)', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Adobe Emiliana Vinho', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Bons Ventos Vinho', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
+def get_db_connection():
+    conn = sqlite3.connect(NOME_BANCO)
+    conn.row_factory = sqlite3.Row
+    return conn
 
-            # --- 🥂 Vinhos Brancos e Rosés ---
-            {'nome': 'Sauvignon Blanc Tarapacá', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Tarapacá Chardonnay Vinho', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Chardonnay Alto Vinho', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Vinho Rosé Freixenet', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
 
-            # --- 🍾 Espumantes ---
-            {'nome': 'Cava Freixenet Brut', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Cava Freixenet Rosé', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-
-            # --- 🥤 Bebidas (Não alcoólicas) ---
-            {'nome': 'Água Mineral com gás', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Água Mineral', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Água Tônica', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Schweppes', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Coca-Cola', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Coca-Cola Zero', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Guaraná', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Guaraná Zero', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Red Bull', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Cerveja Heineken Longneck', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Cerveja Heineken Zero', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-
-            # --- 🍪 Snacks ---
-            {'nome': 'Cookies', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Batata Ruffles', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Castanha', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Batatas Lays', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Chocolate barra orgânico 60%', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Pringles', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'KitKat', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-
-            # --- 💝 Kit Romântico ---
-            {'nome': 'Chocolates', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-
-            # --- 🧹 Material de Limpeza ---
-            {'nome': 'Água Sanitária', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Desinfetante Veja', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Cera Líquida', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Saco de Lixo (cozinha, banheiro suíte e pequenos da cozinha, 50 L)', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Detergente', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Álcool', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Papel Interfolha', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Papel Higiênico', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Papel Toalha', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Sabão em Pó', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Guardanapo', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Canudo', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Papel Filme', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Copo Descartável (pacote)', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Bom Ar (tira odor)', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Limpa Cerâmica', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Sabonete Líquido para as mãos', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Olho de Peroba', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-            {'nome': 'Tapete do Encerador', 'quantidade': 0, 'minimo': 0, 'maximo': 1},
-        ]
-
-def salvar_estoque():
-    """Salva a lista de estoque atual no arquivo JSON."""
-    with open(ARQUIVO_ESTOQUE, 'w', encoding='utf-8') as f:
-        json.dump(estoque, f, indent=4, ensure_ascii=False)
-
-estoque = carregar_estoque()
-
+# --- FUNÇÃO CORRIGIDA ABAIXO ---
 @app.route('/')
 def home():
+    """Lê todos os produtos do banco de dados e exibe na tela."""
+    conn = get_db_connection()
+
     search_query = request.args.get('query', '')
     if search_query:
-        resultados = [p for p in estoque if search_query.lower() in p['nome'].lower()]
+        # A busca continua ordenada por nome, o que faz sentido
+        query_sql = "SELECT * FROM produtos WHERE nome LIKE ? ORDER BY nome"
+        resultados = conn.execute(query_sql, ('%' + search_query + '%',)).fetchall()
     else:
-        resultados = estoque
+        # ALTERAÇÃO PRINCIPAL: Agora ordenamos por ID para uma lista estável
+        resultados = conn.execute("SELECT * FROM produtos ORDER BY id").fetchall()
+
+    conn.close()
+
     return render_template('index.html', estoque=resultados, titulo="Estoque do Hotel", search_query=search_query)
+
+
+# --- FIM DA CORREÇÃO ---
 
 @app.route('/adicionar')
 def adicionar():
     return render_template('adicionar_produto.html', titulo="Adicionar Produto")
+
 
 @app.route('/salvar_produto', methods=['POST'])
 def salvar_produto():
@@ -119,59 +49,87 @@ def salvar_produto():
     quantidade = int(request.form['quantidade'])
     minimo = int(request.form['minimo'])
     maximo = int(request.form['maximo'])
-    novo_produto = {'nome': nome, 'quantidade': quantidade, 'minimo': minimo, 'maximo': maximo}
-    estoque.append(novo_produto)
-    salvar_estoque()
+
+    conn = get_db_connection()
+    conn.execute(
+        "INSERT INTO produtos (nome, quantidade, minimo, maximo) VALUES (?, ?, ?, ?)",
+        (nome, quantidade, minimo, maximo)
+    )
+    conn.commit()
+    conn.close()
+
     return redirect(url_for('home'))
+
 
 @app.route('/venda/<int:item_id>')
 def venda(item_id):
-    if 0 <= item_id < len(estoque):
-        return render_template('registrar_venda.html', item=estoque[item_id], item_id=item_id)
-    return redirect(url_for('home'))
+    conn = get_db_connection()
+    produto = conn.execute("SELECT * FROM produtos WHERE id = ?", (item_id,)).fetchone()
+    conn.close()
+    if produto is None:
+        return redirect(url_for('home'))
+    return render_template('registrar_venda.html', item=produto, item_id=item_id)
+
 
 @app.route('/executar_venda', methods=['POST'])
 def executar_venda():
     item_id = int(request.form['item_id'])
     quantidade_vendida = int(request.form['quantidade_vendida'])
-    if 0 <= item_id < len(estoque):
-        produto = estoque[item_id]
-        if quantidade_vendida > 0 and produto['quantidade'] >= quantidade_vendida:
-            produto['quantidade'] -= quantidade_vendida
-            salvar_estoque()
+
+    conn = get_db_connection()
+    produto = conn.execute("SELECT quantidade FROM produtos WHERE id = ?", (item_id,)).fetchone()
+
+    if produto and quantidade_vendida > 0 and produto['quantidade'] >= quantidade_vendida:
+        nova_quantidade = produto['quantidade'] - quantidade_vendida
+        conn.execute("UPDATE produtos SET quantidade = ? WHERE id = ?", (nova_quantidade, item_id))
+        conn.commit()
+
+    conn.close()
     return redirect(url_for('home'))
+
 
 @app.route('/editar/<int:item_id>')
 def editar(item_id):
-    if 0 <= item_id < len(estoque):
-        return render_template('editar_item.html', item=estoque[item_id], item_id=item_id)
-    return redirect(url_for('home'))
+    conn = get_db_connection()
+    produto = conn.execute("SELECT * FROM produtos WHERE id = ?", (item_id,)).fetchone()
+    conn.close()
+    if produto is None:
+        return redirect(url_for('home'))
+    return render_template('editar_item.html', item=produto, item_id=item_id)
+
 
 @app.route('/salvar_edicao', methods=['POST'])
 def salvar_edicao():
     item_id = int(request.form['item_id'])
-    if 0 <= item_id < len(estoque):
-        produto = estoque[item_id]
-        nova_quantidade = int(request.form['quantidade'])
-        novo_minimo = int(request.form['minimo'])
-        novo_maximo = int(request.form['maximo'])
-        if novo_minimo < novo_maximo and nova_quantidade <= novo_maximo:
-            produto['nome'] = request.form['nome']
-            produto['quantidade'] = nova_quantidade
-            produto['minimo'] = novo_minimo
-            produto['maximo'] = novo_maximo
-            salvar_estoque()
+    nome = request.form['nome']
+    quantidade = int(request.form['quantidade'])
+    minimo = int(request.form['minimo'])
+    maximo = int(request.form['maximo'])
+
+    conn = get_db_connection()
+    conn.execute(
+        "UPDATE produtos SET nome = ?, quantidade = ?, minimo = ?, maximo = ? WHERE id = ?",
+        (nome, quantidade, minimo, maximo, item_id)
+    )
+    conn.commit()
+    conn.close()
+
     return redirect(url_for('home'))
+
 
 @app.route('/deletar/<int:item_id>', methods=['POST'])
 def deletar(item_id):
-    if 0 <= item_id < len(estoque):
-        estoque.pop(item_id)
-        salvar_estoque()
+    conn = get_db_connection()
+    conn.execute("DELETE FROM produtos WHERE id = ?", (item_id,))
+    conn.commit()
+    conn.close()
+
     return redirect(url_for('home'))
+
 
 def run_flask():
     app.run(host='0.0.0.0', port=5000)
+
 
 if __name__ == '__main__':
     flask_thread = threading.Thread(target=run_flask)

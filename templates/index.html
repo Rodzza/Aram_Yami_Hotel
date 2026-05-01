@@ -39,10 +39,10 @@
                         {% endif %}
 
                         <td>
-                            <a href="/venda/{{ loop.index0 }}" class="btn-sale">Registrar Venda</a>
-                            <a href="/editar/{{ loop.index0 }}" class="btn-edit">Editar Informações</a>
+                            <a href="/venda/{{ produto.id }}" class="btn-sale">Registrar Venda</a>
+                            <a href="/editar/{{ produto.id }}" class="btn-edit">Editar Informações</a>
 
-                            <form action="/deletar/{{ loop.index0 }}" method="POST" onsubmit="return confirm('Tem certeza que deseja deletar este item?');">
+                            <form action="/deletar/{{ produto.id }}" method="POST" onsubmit="return confirm('Tem certeza que deseja deletar este item?');">
                                 <button type="submit" class="btn-delete">Deletar</button>
                             </form>
                         </td>
@@ -50,4 +50,5 @@
             {% endfor %}
         </tbody>
     </table>
+
 {% endblock %}
